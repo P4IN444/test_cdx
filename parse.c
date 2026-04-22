@@ -1,0 +1,59 @@
+#include "codexion.h"
+
+static int	my_special_atoi(const char *s, unsigned int *out)
+{
+	unsigned long	v;
+
+	if (!s || !*s)
+		return (-1);
+	if (*s == '+')
+		s++;
+	v = 0;
+	while (*s)
+	{
+		if (*s < '0' || *s > '9')
+			return (-1);
+		v = v * 10 + (unsigned long)(*s - '0');
+		if (v > 2147483647)
+			return (-1);
+		s++;
+	}
+	*out = (unsigned int)v;
+	return (0);
+}
+
+int	parse_args(int argc, char **argv, t_data *out)
+{
+	unsigned int	v;
+
+	if (argc != 9)
+		return (-1);
+	if (my_special_atoi(argv[1], &v) != 0 || v == 0)
+		return (-1);
+	out->number_of_coders = (int)v;
+	if (my_special_atoi(argv[2], &v) != 0)
+		return (-1);
+	out->time_to_burnout = (int)v;
+	if (my_special_atoi(argv[3], &v) != 0)
+		return (-1);
+	out->time_to_compile = (int)v;
+	if (my_special_atoi(argv[4], &v) != 0)
+		return (-1);
+	out->time_to_debug = (int)v;
+	if (my_special_atoi(argv[5], &v) != 0)
+		return (-1);
+	out->time_to_refactor = (int)v;
+	if (my_special_atoi(argv[6], &v) != 0)
+		return (-1);
+	out->number_of_compiles_required = (int)v;
+	if (my_special_atoi(argv[7], &v) != 0)
+		return (-1);
+	out->dongle_cooldown = (int)v;
+	if (!strcmp(argv[8], "fifo"))
+		out->scheduler_type = 0;
+	else if (!strcmp(argv[8], "edf"))
+		out->scheduler_type = 1;
+	else
+		return (-1);
+	return (0);
+}
