@@ -10,10 +10,10 @@ long get_time(void)
 
 void request(t_coder *coder)
 {
-    cdr_node *cdr;
+    cdr_node cdr;
     t_data *data;
 
-    cdr->cdr = coder;
+    cdr.cdr = coder;
     data = coder->data;
 
     pthread_mutex_lock(&data->data_mtx);
@@ -22,14 +22,19 @@ void request(t_coder *coder)
         pthread_mutex_unlock(&data->data_mtx);
         return;
     }
-    coder->touke_them = 0;
-    cdr->cdr_id = ++data->id_req;
+    coder->situation = WAITING;
+    coder->took_them = 0;
+    cdr.cdr_id = ++data->id_req;
+    /* read last_compile under coder mutex while holding data mutex to
+     * preserve lock ordering (data_mtx -> cdr_mtx) and avoid races */
+    pthread_mutex_lock(&coder->cdr_mtx);
     if (coder->last_compile != 0)
-        cdr->deadline = coder->last_compile + (long)data->time_to_burnout;
+        cdr.deadline = coder->last_compile + (long)data->time_to_burnout;
     else
-        cdr->deadline = data->start_time + (long)data->time_to_burnout;
-    insert(&data->t_heap, cdr);
-    while (!coder->touke_them && !data->stop_simulation)
+        cdr.deadline = data->start_time + (long)data->time_to_burnout;
+    pthread_mutex_unlock(&coder->cdr_mtx);
+    insert(&data->t_heap, &cdr);
+    while (!coder->took_them && !data->stop_simulation)
         pthread_cond_wait(&coder->cond_cdr, &data->data_mtx);
     pthread_mutex_unlock(&data->data_mtx);
 }
@@ -99,47 +104,55 @@ void release_dongles(t_coder *coder)
     unlock_dongles_pair(coder);
 }
 
-void	*coder_routine(void *arg)
+void *coder_routine(void *arg)
 {
-	t_coder	*coder;
-	int	done;
+    t_coder *coder;
+    int done;
 
-	coder = (t_coder *)arg;
-	while (1)
-	{
-		pthread_mutex_lock(&coder->data->data_mtx);
-		done = coder->data->stop_simulation
-			|| coder->compiled == coder->data->number_of_compiles_required;
-		pthread_mutex_unlock(&coder->data->data_mtx);
-		if (done)
-			break ;
-		request(coder);
-		pthread_mutex_lock(&coder->data->data_mtx);
-		if (coder->data->stop_simulation)
-		{
-			pthread_mutex_unlock(&coder->data->data_mtx);
-			break;
-		}
-		pthread_mutex_unlock(&coder->data->data_mtx);
+    coder = (t_coder *)arg;
+    while (1)
+    {
+        pthread_mutex_lock(&coder->data->data_mtx);
+        done = coder->data->stop_simulation || coder->compiled == coder->data->number_of_compiles_required;
+        pthread_mutex_unlock(&coder->data->data_mtx);
+        if (done)
+            break;
+        request(coder);
+        pthread_mutex_lock(&coder->data->data_mtx);
+        if (coder->data->stop_simulation)
+        {
+            pthread_mutex_unlock(&coder->data->data_mtx);
+            break;
+        }
+        pthread_mutex_unlock(&coder->data->data_mtx);
 
-		log_take_dongles(coder);
-		pthread_mutex_lock(&coder->data->data_mtx);
-		coder->last_compile = get_time();
-		pthread_mutex_unlock(&coder->data->data_mtx);
-		log_state(coder, "compiling");
+        log_take_dongles(coder);
 
-		smart_sleep(coder, coder->data->time_to_compile);
+        pthread_mutex_lock(&coder->data->data_mtx);
+        pthread_mutex_lock(&coder->cdr_mtx);
+        coder->last_compile = get_time();
+        coder->situation = COMPILING;
+        pthread_mutex_unlock(&coder->cdr_mtx);
+        pthread_mutex_unlock(&coder->data->data_mtx);
+        log_state(coder, "compiling");
 
-		release_dongles(coder);
-		pthread_mutex_lock(&coder->cdr_mtx);
-		coder->compiled++;
-		pthread_mutex_unlock(&coder->cdr_mtx);
+        smart_sleep(coder, coder->data->time_to_compile);
 
-		log_state(coder, "debugging");
+        release_dongles(coder);
+        /* update compiled count and situation under coder mutex */
+        pthread_mutex_lock(&coder->cdr_mtx);
+        coder->compiled++;
+        coder->situation = DEBUGGING;
+        pthread_mutex_unlock(&coder->cdr_mtx);
 
-		smart_sleep(coder, coder->data->time_to_debug);
-		log_state(coder, "refactoring");
-		smart_sleep(coder, coder->data->time_to_refactor);
-	}
-	return (NULL);
+        log_state(coder, "debugging");
+
+        smart_sleep(coder, coder->data->time_to_debug);
+        pthread_mutex_lock(&coder->cdr_mtx);
+        coder->situation = REFACTORING;
+        pthread_mutex_unlock(&coder->cdr_mtx);
+        log_state(coder, "refactoring");
+        smart_sleep(coder, coder->data->time_to_refactor);
+    }
+    return (NULL);
 }

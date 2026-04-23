@@ -33,7 +33,7 @@ static t_coder	*new_coder(t_data *data, t_dongle **usbs, int i)
 		c->right = usbs[0];
 	else
 		c->right = usbs[(i + 1) % data->number_of_coders];
-	if (pthread_cond_init(&c->cond_cdr, NULL) != 0 && pthread_mutex_init(&c->cdr_mtx, NULL) != 0)
+	if (pthread_cond_init(&c->cond_cdr, NULL) != 0 || pthread_mutex_init(&c->cdr_mtx, NULL) != 0)
 	{
 		free(c);
 		return (NULL);
@@ -73,7 +73,6 @@ static int	setup_world(t_data *data, t_dongle ***usbs_out, t_coder ***coders_out
 		while (i < data->number_of_coders)
 		{
 			pthread_mutex_destroy(&usbs[i]->dgl_mtx);
-			pthread_mutex_destroy(&coders[i]->cdr_mtx);
 			free(usbs[i]);
 			i++;
 		}

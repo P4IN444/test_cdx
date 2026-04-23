@@ -9,10 +9,17 @@
 #include <sys/time.h>
 #include <errno.h>
 
-
 typedef struct s_dongle t_dongle;
 typedef struct s_coder t_coder;
 typedef struct s_data t_data;
+
+typedef enum e_situation
+{
+	WAITING = 0,
+	COMPILING = 1,
+	DEBUGGING = 2,
+	REFACTORING = 3
+} t_situation;
 
 typedef struct s_coder
 {
@@ -23,9 +30,10 @@ typedef struct s_coder
 	t_dongle *right;
 	t_data *data;
 	int compiled;
-	int last_compile;
+	long last_compile;
 	int id;
-	int touke_them;
+	int took_them;
+	int situation;
 } t_coder;
 
 typedef struct s_node
@@ -63,10 +71,9 @@ typedef struct s_data
 typedef struct s_dongle
 {
 	pthread_mutex_t dgl_mtx;
-	int available;
+	long available;
 	int busy;
 } t_dongle;
-
 
 typedef struct s_monitor_args
 {
@@ -81,18 +88,18 @@ int pop(t_heap *h, cdr_node *out);
 long get_time(void);
 void lock_dongles_pair(t_coder *coder);
 void unlock_dongles_pair(t_coder *coder);
-void	log_take_dongles(t_coder *coder);
+void log_take_dongles(t_coder *coder);
 void wake_all_waiting(t_data *data, t_coder **coders);
 void check_burnout(t_data *data, t_coder **coders);
-void	cleanup(t_data *data, t_dongle **usbs, t_coder **coders);
+void cleanup(t_data *data, t_dongle **usbs, t_coder **coders);
 void heap_free(t_heap *h);
 void release_dongles(t_coder *coder);
 void request(t_coder *coder);
-void	log_state(t_coder *coder, const char *str);
+void log_state(t_coder *coder, const char *str);
 void smart_sleep(t_coder *coder, long time);
-void	*coder_routine(void *arg);
+void *coder_routine(void *arg);
 void *monitor_routine(void *args);
-int	parse_args(int argc, char **argv, t_data *out);
+int parse_args(int argc, char **argv, t_data *out);
 void sig_stop_all(t_data *data, t_coder **coders);
 
 #endif

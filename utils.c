@@ -1,13 +1,11 @@
 #include "codexion.h"
 
-
-void	log_line(t_data *data, long t, int id, const char *msg)
+void log_line(t_data *data, long t, int id, const char *msg)
 {
 	pthread_mutex_lock(&data->prt_mtx);
 	printf("%ld %d %s\n", t, id, msg);
 	pthread_mutex_unlock(&data->prt_mtx);
 }
-
 
 void check_burnout(t_data *data, t_coder **coders)
 {
@@ -22,7 +20,12 @@ void check_burnout(t_data *data, t_coder **coders)
 
 		pthread_mutex_lock(&coders[i]->cdr_mtx);
 		coder = coders[i];
-		
+		if (coder->situation == COMPILING)
+		{
+			pthread_mutex_unlock(&coders[i]->cdr_mtx);
+			i++;
+			continue;
+		}
 		ref = coder->last_compile;
 		if (ref == 0)
 			ref = data->start_time;
@@ -41,16 +44,14 @@ void check_burnout(t_data *data, t_coder **coders)
 	}
 }
 
-void	log_take_dongles(t_coder *coder)
+void log_take_dongles(t_coder *coder)
 {
-	long	time;
-
+	long time;
 
 	time = get_time() - coder->data->start_time;
 	log_line(coder->data, time, coder->id, "has taken a dongle");
 	time = get_time() - coder->data->start_time;
 	log_line(coder->data, time, coder->id, "has taken a dongle");
-
 }
 
 void wake_all_waiting(t_data *data, t_coder **coders)
@@ -67,48 +68,47 @@ void wake_all_waiting(t_data *data, t_coder **coders)
 
 void smart_sleep(t_coder *coder, long time)
 {
-    long now = get_time();
+	long now = get_time();
 
-    pthread_mutex_lock(&coder->data->data_mtx);
+	pthread_mutex_lock(&coder->data->data_mtx);
 
-    while (!coder->data->stop_simulation)
-    {
-        long current = get_time();
-        long remaining = time - (current - now);
+	while (!coder->data->stop_simulation)
+	{
+		long current = get_time();
+		long remaining = time - (current - now);
 
-        if (remaining <= 0)
-            break;
+		if (remaining <= 0)
+			break;
 
-        struct timespec ts;
-        clock_gettime(CLOCK_REALTIME, &ts);
+		struct timespec ts;
+		clock_gettime(CLOCK_REALTIME, &ts);
 
-        ts.tv_sec += remaining / 1000;
-        ts.tv_nsec += (remaining % 1000) * 1000000;
+		ts.tv_sec += remaining / 1000;
+		ts.tv_nsec += (remaining % 1000) * 1000000;
 
-        if (ts.tv_nsec >= 1000000000)
-        {
-            ts.tv_sec += 1;
-            ts.tv_nsec -= 1000000000;
-        }
+		if (ts.tv_nsec >= 1000000000)
+		{
+			ts.tv_sec += 1;
+			ts.tv_nsec -= 1000000000;
+		}
 
-        int ret = pthread_cond_timedwait(
-            &coder->cond_cdr,
-            &coder->data->data_mtx,
-            &ts
-        );
+		int ret = pthread_cond_timedwait(
+			&coder->cond_cdr,
+			&coder->data->data_mtx,
+			&ts);
 
-        if (ret == ETIMEDOUT)
-            break;
-    }
+		if (ret == ETIMEDOUT)
+			break;
+	}
 
-    pthread_mutex_unlock(&coder->data->data_mtx);
+	pthread_mutex_unlock(&coder->data->data_mtx);
 }
 
-void	log_state(t_coder *coder, const char *str)
+void log_state(t_coder *coder, const char *str)
 {
-	long	t;
+	long t;
 
-	if(!coder->data->stop_simulation)
+	if (!coder->data->stop_simulation)
 	{
 		t = get_time() - coder->data->start_time;
 		pthread_mutex_lock(&coder->data->prt_mtx);

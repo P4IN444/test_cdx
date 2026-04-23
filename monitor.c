@@ -54,7 +54,11 @@ static void try_grant_dongles(t_data *data)
             if (!data->stop_simulation && can_grant_dongles(cdr.cdr, now))
             {
                 mark_busy(cdr.cdr);
-                cdr.cdr->touke_them = 1;
+                pthread_mutex_lock(&cdr.cdr->cdr_mtx);
+                cdr.cdr->last_compile = now;
+                cdr.cdr->situation = COMPILING;
+                cdr.cdr->took_them = 1;
+                pthread_mutex_unlock(&cdr.cdr->cdr_mtx);
                 pthread_cond_signal(&cdr.cdr->cond_cdr);
                 moved = 1;
             }
@@ -72,23 +76,23 @@ static void try_grant_dongles(t_data *data)
     heap_free(&buffer);
 }
 
-int	all_coders_done(t_data *data, t_coder **coders)
+int all_coders_done(t_data *data, t_coder **coders)
 {
-	int	i;
+    int i;
 
-	i = 0;
-	while (i < data->number_of_coders)
-	{
-		pthread_mutex_lock(&coders[i]->cdr_mtx);
-		if (coders[i]->compiled < data->number_of_compiles_required)
-		{
-			pthread_mutex_unlock(&coders[i]->cdr_mtx);
-			return (0);
-		}
-		pthread_mutex_unlock(&coders[i]->cdr_mtx);
-		i++;
-	}
-	return (1);
+    i = 0;
+    while (i < data->number_of_coders)
+    {
+        pthread_mutex_lock(&coders[i]->cdr_mtx);
+        if (coders[i]->compiled < data->number_of_compiles_required)
+        {
+            pthread_mutex_unlock(&coders[i]->cdr_mtx);
+            return (0);
+        }
+        pthread_mutex_unlock(&coders[i]->cdr_mtx);
+        i++;
+    }
+    return (1);
 }
 
 void *monitor_routine(void *args)
@@ -119,6 +123,7 @@ void *monitor_routine(void *args)
         if (!data->stop_simulation)
             try_grant_dongles(data);
         pthread_mutex_unlock(&data->data_mtx);
+        usleep(500);
     }
     return (NULL);
 }
