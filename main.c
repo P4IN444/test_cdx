@@ -1,6 +1,6 @@
 #include "codexion.h"
 
-static t_dongle	*new_dongle(int idx)
+static t_dongle	*new_dongle()
 {
 	t_dongle	*d;
 
@@ -53,7 +53,7 @@ static int	setup_world(t_data *data, t_dongle ***usbs_out, t_coder ***coders_out
 	i = 0;
 	while (i < data->number_of_coders)
 	{
-		usbs[i] = new_dongle(i);
+		usbs[i] = new_dongle();
 		if (!usbs[i])
 		{
 			while (--i >= 0)

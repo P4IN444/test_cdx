@@ -25,8 +25,7 @@ void request(t_coder *coder)
     coder->situation = WAITING;
     coder->took_them = 0;
     cdr.cdr_id = ++data->id_req;
-    /* read last_compile under coder mutex while holding data mutex to
-     * preserve lock ordering (data_mtx -> cdr_mtx) and avoid races */
+
     pthread_mutex_lock(&coder->cdr_mtx);
     if (coder->last_compile != 0)
         cdr.deadline = coder->last_compile + (long)data->time_to_burnout;
@@ -113,7 +112,7 @@ void *coder_routine(void *arg)
     while (1)
     {
         pthread_mutex_lock(&coder->data->data_mtx);
-        done = coder->data->stop_simulation || coder->compiled == coder->data->number_of_compiles_required;
+        done = coder->data->stop_simulation;
         pthread_mutex_unlock(&coder->data->data_mtx);
         if (done)
             break;
@@ -135,18 +134,18 @@ void *coder_routine(void *arg)
         pthread_mutex_unlock(&coder->cdr_mtx);
         pthread_mutex_unlock(&coder->data->data_mtx);
         log_state(coder, "compiling");
-
+        
         smart_sleep(coder, coder->data->time_to_compile);
-
+        
         release_dongles(coder);
-        /* update compiled count and situation under coder mutex */
+
         pthread_mutex_lock(&coder->cdr_mtx);
         coder->compiled++;
         coder->situation = DEBUGGING;
         pthread_mutex_unlock(&coder->cdr_mtx);
-
+        
         log_state(coder, "debugging");
-
+        
         smart_sleep(coder, coder->data->time_to_debug);
         pthread_mutex_lock(&coder->cdr_mtx);
         coder->situation = REFACTORING;

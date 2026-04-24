@@ -108,14 +108,16 @@ void log_state(t_coder *coder, const char *str)
 {
 	long t;
 
+	pthread_mutex_lock(&coder->data->data_mtx);
 	if (!coder->data->stop_simulation)
 	{
 		t = get_time() - coder->data->start_time;
 		pthread_mutex_lock(&coder->data->prt_mtx);
 		printf("%ld %d is %s\n", t, coder->id, str);
-		fflush(stdout);
+		// fflush(stdout);
 		pthread_mutex_unlock(&coder->data->prt_mtx);
 	}
+	pthread_mutex_unlock(&coder->data->data_mtx);
 }
 
 void sig_stop_all(t_data *data, t_coder **coders)

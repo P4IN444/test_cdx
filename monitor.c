@@ -59,7 +59,7 @@ static void try_grant_dongles(t_data *data)
                 cdr.cdr->situation = COMPILING;
                 cdr.cdr->took_them = 1;
                 pthread_mutex_unlock(&cdr.cdr->cdr_mtx);
-                pthread_cond_signal(&cdr.cdr->cond_cdr);
+                pthread_cond_broadcast(&cdr.cdr->cond_cdr);
                 moved = 1;
             }
             else
@@ -123,7 +123,7 @@ void *monitor_routine(void *args)
         if (!data->stop_simulation)
             try_grant_dongles(data);
         pthread_mutex_unlock(&data->data_mtx);
-        usleep(500);
+        usleep(100);
     }
     return (NULL);
 }

@@ -1,7 +1,9 @@
 #ifndef CODEXION_H
 #define CODEXION_H
 
-#define _POSIX_C_SOURCE 200809L
+// #define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE 
+#include <unistd.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
