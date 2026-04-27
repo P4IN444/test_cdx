@@ -68,7 +68,7 @@ static int	check_simulation_status(t_data *data, t_coder **coders)
 	if (!data->stop_simulation)
 		try_grant_dongles(data);
 	pthread_mutex_unlock(&data->data_mtx);
-	usleep(50);
+	usleep(100);
 	return (1);
 }
 

@@ -66,33 +66,6 @@ void	wake_all_waiting(t_data *data, t_coder **coders)
 	}
 }
 
-void	smart_sleep(t_coder *coder, long time)
-{
-	long			now;
-	long			current;
-	long			remaining;
-	struct timespec	ts;
-	int				ret;
-
-	now = get_time();
-	pthread_mutex_lock(&coder->data->data_mtx);
-	while (!coder->data->stop_simulation)
-	{
-		current = get_time();
-		remaining = time - (current - now);
-		if (remaining <= 0)
-			break ;
-		clock_gettime(CLOCK_REALTIME, &ts);
-		ts.tv_sec += remaining / 1000;
-		ts.tv_nsec += (remaining % 1000) * 1000000;
-		ret = pthread_cond_timedwait(&coder->cond_cdr, &coder->data->data_mtx,
-				&ts);
-		if (ret == ETIMEDOUT)
-			break ;
-	}
-	pthread_mutex_unlock(&coder->data->data_mtx);
-}
-
 void	sig_stop_all(t_data *data, t_coder **coders)
 {
 	pthread_mutex_lock(&data->data_mtx);

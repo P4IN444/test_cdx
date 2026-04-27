@@ -64,6 +64,8 @@ void	*coder_routine(void *arg)
 		if (check_sim_stopped(coder->data))
 			break ;
 		execute_compile(coder);
+		if (check_sim_stopped(coder->data))
+			break ;
 		execute_debug_refactor(coder);
 	}
 	return (NULL);
