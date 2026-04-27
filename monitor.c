@@ -84,7 +84,6 @@ void	*monitor_routine(void *args)
 	{
 		if (!check_simulation_status(data, coders))
 			break ;
-		usleep(50);
 	}
 	return (NULL);
 }

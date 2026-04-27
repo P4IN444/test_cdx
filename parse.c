@@ -34,15 +34,10 @@ static int	my_special_atoi(const char *s, unsigned int *out)
 	return (0);
 }
 
-int	parse_args(int argc, char **argv, t_data *out)
+static int	parse_times(char **argv, t_data *out)
 {
 	unsigned int	v;
 
-	if (argc != 9)
-		return (-1);
-	if (my_special_atoi(argv[1], &v) != 0 || v == 0)
-		return (-1);
-	out->number_of_coders = (int)v;
 	if (my_special_atoi(argv[2], &v) != 0)
 		return (-1);
 	out->time_to_burnout = (int)v;
@@ -55,6 +50,13 @@ int	parse_args(int argc, char **argv, t_data *out)
 	if (my_special_atoi(argv[5], &v) != 0)
 		return (-1);
 	out->time_to_refactor = (int)v;
+	return (0);
+}
+
+static int	parse_mix(char **argv, t_data *out)
+{
+	unsigned int	v;
+
 	if (my_special_atoi(argv[6], &v) != 0)
 		return (-1);
 	out->number_of_compiles_required = (int)v;
@@ -66,6 +68,22 @@ int	parse_args(int argc, char **argv, t_data *out)
 	else if (!strcmp(argv[8], "edf"))
 		out->scheduler_type = 1;
 	else
+		return (-1);
+	return (0);
+}
+
+int	parse_args(int argc, char **argv, t_data *out)
+{
+	unsigned int	v;
+
+	if (argc != 9)
+		return (-1);
+	if (my_special_atoi(argv[1], &v) != 0 || v == 0)
+		return (-1);
+	out->number_of_coders = (int)v;
+	if (parse_times(argv, out) != 0)
+		return (-1);
+	if (parse_mix(argv, out) != 0)
 		return (-1);
 	return (0);
 }
