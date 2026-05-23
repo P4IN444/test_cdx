@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   take_dogles.c                                      :+:      :+:    :+:   */
+/*   take_dongles.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/25 16:33:24 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/25 16:36:36 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/22 17:50:55 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ static void	grant_and_wake(t_coder *cdr, long now)
 	pthread_cond_broadcast(&cdr->cond_cdr);
 }
 
-static int	process_heap(t_data *data, t_heap *buffer)
+static int	process_heap(t_data *data)
 {
 	t_cdr_node	cdr;
 	long		now;
@@ -50,41 +50,27 @@ static int	process_heap(t_data *data, t_heap *buffer)
 	moved = 0;
 	while (heap_size(&data->t_heap) > 0)
 	{
-		pop(&data->t_heap, &cdr);
+		if (data->stop_simulation)
+			break ;
+		peek(&data->t_heap, &cdr);
 		now = get_time();
-		if (!data->stop_simulation && can_grant_dongles(cdr.cdr, now))
+		if (can_grant_dongles(cdr.cdr, now))
 		{
+			pop(&data->t_heap, &cdr);
 			grant_and_wake(cdr.cdr, now);
 			moved = 1;
 		}
 		else
-			insert(buffer, &cdr);
+			break ;
 	}
 	return (moved);
 }
 
-static void	restore_heap(t_heap *dest, t_heap *src)
-{
-	t_cdr_node	tmp;
-
-	while (heap_size(src) > 0)
-	{
-		pop(src, &tmp);
-		insert(dest, &tmp);
-	}
-}
-
 void	try_grant_dongles(t_data *data)
 {
-	t_heap	buffer;
 	int		moved;
 
-	heap_init(&buffer);
 	moved = 1;
 	while (moved)
-	{
-		moved = process_heap(data, &buffer);
-		restore_heap(&data->t_heap, &buffer);
-	}
-	heap_free(&buffer);
+		moved = process_heap(data);
 }

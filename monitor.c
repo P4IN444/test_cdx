@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:13 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/25 19:24:00 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/23 20:28:50 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,8 @@ int	can_grant_dongles(t_coder *c, long now)
 
 	l = c->left;
 	r = c->right;
+	if (!l || !r)
+		return (0);
 	lock_dongles_pair(c);
 	if (l == r)
 		ok = (!l->busy && now >= l->available);

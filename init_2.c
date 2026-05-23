@@ -42,7 +42,7 @@ t_coder	*new_coder(t_data *data, t_dongle **usbs, int i)
 	c->data = data;
 	c->left = usbs[i];
 	if (data->number_of_coders == 1)
-		c->right = usbs[0];
+		c->right = NULL;
 	else
 		c->right = usbs[(i + 1) % data->number_of_coders];
 	if (pthread_cond_init(&c->cond_cdr, NULL) != 0

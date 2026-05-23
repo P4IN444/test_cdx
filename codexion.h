@@ -6,14 +6,13 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:04 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/25 18:25:08 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/23 20:28:31 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef CODEXION_H
 # define CODEXION_H
 
-# define _DEFAULT_SOURCE
 # include <errno.h>
 # include <pthread.h>
 # include <stdio.h>
@@ -123,5 +122,6 @@ t_dongle				*new_dongle(void);
 void					try_grant_dongles(t_data *data);
 int						can_grant_dongles(t_coder *c, long now);
 void					log_line(t_data *data, long t, int id, const char *msg);
+void					peek(t_heap *heap, t_cdr_node *out);
 
 #endif

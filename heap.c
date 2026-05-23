@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:07 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/24 18:42:54 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/20 17:01:58 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,9 @@ int	check_priority(t_data *data, t_cdr_node *a, t_cdr_node *b)
 	}
 	if (a->deadline != b->deadline)
 		return (a->deadline < b->deadline);
-	if (a->cdr_id != b->cdr_id)
+	else if (a->cdr->compiled != b->cdr->compiled)
+		return (a->cdr->compiled < b->cdr->compiled);
+	else if (a->cdr_id != b->cdr_id)
 		return (a->cdr_id < b->cdr_id);
 	return (a->cdr->id < b->cdr->id);
 }

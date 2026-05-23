@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   routine.c                                          :+:      :+:    :+:   */
+/*   request_release.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:19 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/25 18:13:22 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/20 16:32:27 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,8 +41,8 @@ void	request(t_coder *coder)
 		cdr.deadline = coder->last_compile + (long)data->time_to_burnout;
 	else
 		cdr.deadline = data->start_time + (long)data->time_to_burnout;
-	pthread_mutex_unlock(&coder->cdr_mtx);
 	insert(&data->t_heap, &cdr);
+	pthread_mutex_unlock(&coder->cdr_mtx);
 	while (!coder->took_them && !data->stop_simulation)
 		pthread_cond_wait(&coder->cond_cdr, &data->data_mtx);
 	pthread_mutex_unlock(&data->data_mtx);
