@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:10 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/05/23 21:03:27 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/05/23 22:09:43 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,16 +75,19 @@ int	start_simulation(t_data *data, t_dongle **usbs, t_coder **coders)
 	pthread_t		monitor;
 	int				i;
 
-	margs.data = data;
-	margs.coders = coders;
-	if (pthread_create(&monitor, NULL, monitor_routine, &margs) != 0)
+	if (start_coders(data, coders) != 0)
 	{
 		cleanup(data, usbs, coders);
 		return (1);
 	}
-	if (start_coders(data, coders) != 0)
+	margs.data = data;
+	margs.coders = coders;
+	if (pthread_create(&monitor, NULL, monitor_routine, &margs) != 0)
 	{
-		pthread_join(monitor, NULL);
+		sig_stop_all(data, coders);
+		i = -1;
+		while (++i < data->number_of_coders)
+			pthread_join(coders[i]->tid, NULL);
 		cleanup(data, usbs, coders);
 		return (1);
 	}
