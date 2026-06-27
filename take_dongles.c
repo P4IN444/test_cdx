@@ -19,14 +19,11 @@ static void	mark_busy(t_coder *c)
 
 	l = c->left;
 	r = c->right;
+	if (!l || !r)
+		return ;
 	lock_dongles_pair(c);
-	if (l == r)
-		l->busy = 1;
-	else
-	{
-		l->busy = 1;
-		r->busy = 1;
-	}
+	l->busy = 1;
+	r->busy = 1;
 	unlock_dongles_pair(c);
 }
 

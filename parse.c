@@ -15,18 +15,25 @@
 static int	my_special_atoi(const char *s, unsigned int *out)
 {
 	unsigned long	v;
+	int				sign;
 
 	if (!s || !*s)
 		return (-1);
+	sign = 1;
 	if (*s == '+')
 		s++;
+	else if (*s == '-')
+	{
+		sign = -1;
+		s++;
+	}
 	v = 0;
 	while (*s)
 	{
 		if (*s < '0' || *s > '9')
 			return (-1);
-		v = v * 10 + (unsigned long)(*s - '0');
-		if (v > 2147483647)
+		v = (v * 10 + (unsigned long)(*s - '0')) * sign;
+		if (v > 2147483647 || v < 0)
 			return (-1);
 		s++;
 	}

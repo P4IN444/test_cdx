@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:22 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/04/25 18:23:35 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/07/12 16:30:25 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ static int	is_coder_burned_out(t_data *data, t_coder *coder)
 	if (ref == 0)
 		ref = data->start_time;
 	now = get_time();
-	if (now - ref >= (long)data->time_to_burnout)
+	if (now - ref > (long)data->time_to_burnout)
 	{
 		log_line(data, now - data->start_time, coder->id, "burned out");
 		data->stop_simulation = 1;
@@ -72,4 +72,12 @@ void	sig_stop_all(t_data *data, t_coder **coders)
 	data->stop_simulation = 1;
 	wake_all_waiting(data, coders);
 	pthread_mutex_unlock(&data->data_mtx);
+}
+
+long	get_time(void)
+{
+	struct timeval	t;
+
+	gettimeofday(&t, NULL);
+	return (((long)t.tv_sec * 1000) + (t.tv_usec / 1000));
 }

@@ -31,6 +31,7 @@ void	cleanup(t_data *data, t_dongle **usbs, t_coder **coders)
 	while (coders && i < data->number_of_coders)
 	{
 		pthread_cond_destroy(&coders[i]->cond_cdr);
+		pthread_mutex_destroy(&coders[i]->cdr_mtx);
 		free(coders[i]);
 		i++;
 	}

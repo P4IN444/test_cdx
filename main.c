@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:10 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/05/23 22:09:43 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/07/12 16:21:43 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,16 +82,15 @@ int	start_simulation(t_data *data, t_dongle **usbs, t_coder **coders)
 	}
 	margs.data = data;
 	margs.coders = coders;
+	i = -1;
 	if (pthread_create(&monitor, NULL, monitor_routine, &margs) != 0)
 	{
 		sig_stop_all(data, coders);
-		i = -1;
 		while (++i < data->number_of_coders)
 			pthread_join(coders[i]->tid, NULL);
 		cleanup(data, usbs, coders);
 		return (1);
 	}
-	i = -1;
 	while (++i < data->number_of_coders)
 		pthread_join(coders[i]->tid, NULL);
 	pthread_join(monitor, NULL);
@@ -108,16 +107,21 @@ int	main(int argc, char **argv)
 	memset(&data, 0, sizeof(data));
 	if (parse_args(argc, argv, &data) != 0)
 	{
-		fprintf(stderr, "you have to use like this: %s [1]-number_of_coders "
-			"[2]-time_to_burnout "
-			"[3]-time_to_compile [4]-time_to_debug [5]-time_to_refactor "
-			"[6]-number_of_compiles_[7]-required dongle_cooldown [8]-scheduler"
+		fprintf(stderr, "you have to use like this: %s "
+			"[1]-number_of_coders(positive number) "
+			"[2]-time_to_burnout(positive number) "
+			"[3]-time_to_compile(positive number) "
+			"[4]-time_to_debug(positive number) "
+			"[5]-time_to_refactor(positive number) "
+			"[6]-number_of_compiles(positive number) "
+			"[7]-required dongle_cooldown(positive number) "
+			"[8]-scheduler"
 			"{fifo|edf}\n", argv[0]);
 		return (1);
 	}
-	data.start_time = get_time();
-	data.stop_simulation = 0;
 	if (init_world(&data, &usbs, &coders) != 0)
 		return (1);
+	data.start_time = get_time();
+	data.stop_simulation = 0;
 	return (start_simulation(&data, usbs, coders));
 }

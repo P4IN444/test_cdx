@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:04 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/05/23 22:05:47 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/07/12 16:12:07 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ typedef enum e_situation
 	COMPILING = 1,
 	DEBUGGING = 2,
 	REFACTORING = 3
-}						t_situation;
+}	t_situation;
 
 typedef struct s_coder
 {
@@ -107,7 +107,7 @@ void					cleanup(t_data *data, t_dongle **usbs,
 							t_coder **coders);
 void					heap_free(t_heap *h);
 void					release_dongles(t_coder *coder);
-void					request(t_coder *coder);
+int						request(t_coder *coder);
 void					log_state(t_coder *coder, const char *str);
 void					smart_sleep(t_coder *coder, long time);
 void					*coder_routine(void *arg);

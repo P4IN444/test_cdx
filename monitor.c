@@ -23,11 +23,8 @@ int	can_grant_dongles(t_coder *c, long now)
 	if (!l || !r)
 		return (0);
 	lock_dongles_pair(c);
-	if (l == r)
-		ok = (!l->busy && now >= l->available);
-	else
-		ok = (!l->busy && now >= l->available && !r->busy
-				&& now >= r->available);
+	ok = (!l->busy && now >= l->available && !r->busy
+			&& now >= r->available);
 	unlock_dongles_pair(c);
 	return (ok);
 }
@@ -70,7 +67,7 @@ static int	check_simulation_status(t_data *data, t_coder **coders)
 	if (!data->stop_simulation)
 		try_grant_dongles(data);
 	pthread_mutex_unlock(&data->data_mtx);
-	usleep(100);
+	usleep(50);
 	return (1);
 }
 

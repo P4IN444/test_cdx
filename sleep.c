@@ -14,8 +14,8 @@
 
 static void	prepare_timespec(struct timespec *ts, long remaining)
 {
-	struct timeval now;
-	
+	struct timeval	now;
+
 	gettimeofday(&now, NULL);
 	ts->tv_sec = now.tv_sec;
 	ts->tv_nsec = now.tv_usec * 1000;
@@ -31,7 +31,6 @@ static void	prepare_timespec(struct timespec *ts, long remaining)
 void	smart_sleep(t_coder *coder, long time)
 {
 	long			now;
-	long			current;
 	long			remaining;
 	struct timespec	ts;
 
@@ -39,8 +38,7 @@ void	smart_sleep(t_coder *coder, long time)
 	pthread_mutex_lock(&coder->data->data_mtx);
 	while (!coder->data->stop_simulation)
 	{
-		current = get_time();
-		remaining = time - (current - now);
+		remaining = time - (get_time() - now);
 		if (remaining <= 0)
 			break ;
 		prepare_timespec(&ts, remaining);

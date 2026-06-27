@@ -6,46 +6,53 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 18:29:19 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/05/20 16:32:27 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/07/12 16:30:17 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-long	get_time(void)
+static int	register_request(t_coder *coder, t_data *data, t_cdr_node *cdr)
 {
-	struct timeval	t;
-
-	gettimeofday(&t, NULL);
-	return (((long)t.tv_sec * 1000) + (t.tv_usec / 1000));
+	cdr->cdr = coder;
+	cdr->cdr_id = ++data->id_req;
+	pthread_mutex_lock(&coder->cdr_mtx);
+	cdr->deadline = data->start_time + (long)data->time_to_burnout;
+	if (coder->last_compile != 0)
+		cdr->deadline = coder->last_compile + (long)data->time_to_burnout;
+	if (insert(&data->t_heap, cdr) == -1)
+	{
+		data->stop_simulation = 1;
+		pthread_mutex_unlock(&coder->cdr_mtx);
+		return (-1);
+	}
+	pthread_mutex_unlock(&coder->cdr_mtx);
+	return (0);
 }
 
-void	request(t_coder *coder)
+int	request(t_coder *coder)
 {
 	t_cdr_node	cdr;
 	t_data		*data;
 
-	cdr.cdr = coder;
 	data = coder->data;
 	pthread_mutex_lock(&data->data_mtx);
 	if (data->stop_simulation)
 	{
 		pthread_mutex_unlock(&data->data_mtx);
-		return ;
+		return (0);
 	}
 	coder->situation = WAITING;
 	coder->took_them = 0;
-	cdr.cdr_id = ++data->id_req;
-	pthread_mutex_lock(&coder->cdr_mtx);
-	if (coder->last_compile != 0)
-		cdr.deadline = coder->last_compile + (long)data->time_to_burnout;
-	else
-		cdr.deadline = data->start_time + (long)data->time_to_burnout;
-	insert(&data->t_heap, &cdr);
-	pthread_mutex_unlock(&coder->cdr_mtx);
+	if (register_request(coder, data, &cdr) == -1)
+	{
+		pthread_mutex_unlock(&data->data_mtx);
+		return (-1);
+	}
 	while (!coder->took_them && !data->stop_simulation)
 		pthread_cond_wait(&coder->cond_cdr, &data->data_mtx);
 	pthread_mutex_unlock(&data->data_mtx);
+	return (0);
 }
 
 void	lock_dongles_pair(t_coder *coder)
@@ -65,8 +72,7 @@ void	lock_dongles_pair(t_coder *coder)
 		second = a;
 	}
 	pthread_mutex_lock(&first->dgl_mtx);
-	if (first != second)
-		pthread_mutex_lock(&second->dgl_mtx);
+	pthread_mutex_lock(&second->dgl_mtx);
 }
 
 void	unlock_dongles_pair(t_coder *coder)
@@ -86,8 +92,7 @@ void	unlock_dongles_pair(t_coder *coder)
 		second = a;
 	}
 	pthread_mutex_unlock(&first->dgl_mtx);
-	if (first != second)
-		pthread_mutex_unlock(&second->dgl_mtx);
+	pthread_mutex_unlock(&second->dgl_mtx);
 }
 
 void	release_dongles(t_coder *coder)
@@ -95,20 +100,14 @@ void	release_dongles(t_coder *coder)
 	long	now;
 	long	after;
 
+	if (!coder->left || !coder->right)
+		return ;
 	now = get_time();
 	after = now + (long)coder->data->dongle_cooldown;
 	lock_dongles_pair(coder);
-	if (coder->left == coder->right)
-	{
-		coder->left->busy = 0;
-		coder->left->available = after;
-	}
-	else
-	{
-		coder->left->busy = 0;
-		coder->right->busy = 0;
-		coder->left->available = after;
-		coder->right->available = after;
-	}
+	coder->left->busy = 0;
+	coder->right->busy = 0;
+	coder->left->available = after;
+	coder->right->available = after;
 	unlock_dongles_pair(coder);
 }

@@ -6,7 +6,7 @@
 /*   By: aamajjou <aamajjou@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/25 18:08:12 by aamajjou          #+#    #+#             */
-/*   Updated: 2026/05/23 22:05:47 by aamajjou         ###   ########.fr       */
+/*   Updated: 2026/07/12 16:36:43 by aamajjou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,19 +54,20 @@ static void	execute_debug_refactor(t_coder *coder)
 void	*coder_routine(void *arg)
 {
 	t_coder	*coder;
-	long	compile_time;
-	long	cooldown_time;
 
 	coder = (t_coder *)arg;
-	compile_time = coder->data->time_to_compile;
-	cooldown_time = coder->data->dongle_cooldown;
 	if (!(coder->id % 2))
-		smart_sleep(coder, (compile_time + cooldown_time) * 0.5);
+		smart_sleep(coder, (coder->data->time_to_compile
+				+ coder->data->dongle_cooldown) * 0.5);
 	while (1)
 	{
 		if (check_sim_stopped(coder->data))
 			break ;
-		request(coder);
+		if (request(coder) == -1)
+		{
+			fprintf(stderr, "Heap allocation failed\n");
+			return (NULL);
+		}
 		if (check_sim_stopped(coder->data))
 			break ;
 		execute_compile(coder);
