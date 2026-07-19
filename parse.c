@@ -14,7 +14,7 @@
 
 static int	my_special_atoi(const char *s, unsigned int *out)
 {
-	unsigned long	v;
+	long			v;
 	int				sign;
 
 	if (!s || !*s)

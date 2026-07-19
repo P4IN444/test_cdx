@@ -59,6 +59,7 @@ t_coder	**free_partial_coders(t_data *data, t_dongle **usbs, t_coder **coders,
 	while (--i >= 0)
 	{
 		pthread_cond_destroy(&coders[i]->cond_cdr);
+		pthread_mutex_destroy(&coders[i]->cdr_mtx);
 		free(coders[i]);
 	}
 	free(coders);
